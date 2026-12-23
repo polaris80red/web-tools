@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JAR今週の騎乗馬一覧・抽出ツール</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 8px 20px;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <h1>JAR今週の騎乗馬一覧・抽出ツール</h1>
+    <a href="https://www.jra.go.jp/">JRA公式サイト</a>の騎手別の今週の騎乗馬一覧の表から出走レース・馬名の表を作ります。
+    <h2>入力</h2>
+    <input type="text" id="race_cource" placeholder="競馬場"><br>
+    <input type="text" id="name_suffix" placeholder="馬名の後"><br>
+    <textarea id="input" placeholder="ここに表をペースト"></textarea>
+    <button id="execute">実行</button>
+
+    <h2>出力</h2>
+    <textarea id="output" readonly></textarea>
+    <script>
+        /**
+         * 文字列加工処理
+         * @param {string} text 入力文字列
+         * @returns {string} 加工後文字列
+         */
+        function processText(text) {
+            const race_cource = document.getElementById("race_cource").value;
+            const name_suffix = document.getElementById("name_suffix").value;
+        
+            const lines = text.split(/\r?\n/);
+            const result = [];
+            for (const line of lines) {
+                // 空行はスキップ
+                if (line.trim() === "") {
+                    continue;
+                }
+                // タブ区切りで分割
+                const cols = line.split("\t");
+                // カラム数不足はスキップ
+                if (cols.length < 3) {
+                    continue;
+                }
+                // 第2カラムが空ならスキップ
+                if (cols[1].trim() === "") {
+                    continue;
+                }
+                tmp_line="";
+                tmp_line+="# "+race_cource+cols[0]+"R "+cols[2]+"\n";
+                if(cols[5].trim() !== "") {
+                    tmp_line+=cols[5]+"枠"+cols[6].padStart(2, '0')+" ";
+                }
+                tmp_line+=cols[1]+name_suffix;
+                result.push(tmp_line);
+            }
+            return result.join("\n\n");
+        }
+        document.getElementById("execute").addEventListener("click", () => {
+            const input = document.getElementById("input").value;
+            const output = processText(input);
+            document.getElementById("output").value = output;
+        });
+    </script>
+</body>
+</html>
